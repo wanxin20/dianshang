@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CommercePilot 海外电商数据、发布与智能客服控制台">
+  <title>CommercePilot · 海外电商运营中心</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/tabler/css/tabler.min.css">
+  <link rel="stylesheet" href="/vendor/tabler-icons/tabler-icons.min.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page app-shell">
+    <aside class="navbar navbar-vertical navbar-expand-lg app-sidebar" data-bs-theme="light">
+      <div class="container-fluid">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="展开导航"><span class="navbar-toggler-icon"></span></button>
+        <a class="navbar-brand navbar-brand-autodark" href="/overview">
+          <span class="brand-symbol">CP</span>
+          <span class="brand-copy">CommercePilot<small>海外电商运营中心</small></span>
+        </a>
+        <div class="collapse navbar-collapse" id="sidebar-menu">
+          <ul class="navbar-nav pt-lg-3">
+            <li class="nav-section">工作台</li>
+            <li class="nav-item" data-nav="overview"><a class="nav-link" href="/overview"><span class="nav-link-icon"><i class="ti ti-layout-dashboard"></i></span><span class="nav-link-title">总览</span></a></li>
+            <li class="nav-section">运营</li>
+            <li class="nav-item" data-nav="products"><a class="nav-link" href="/products"><span class="nav-link-icon"><i class="ti ti-package"></i></span><span class="nav-link-title">商品情报</span></a></li>
+            <li class="nav-item" data-nav="automation"><a class="nav-link" href="/automation"><span class="nav-link-icon"><i class="ti ti-automation"></i></span><span class="nav-link-title">采集与发布</span></a></li>
+            <li class="nav-item" data-nav="sync"><a class="nav-link" href="/sync"><span class="nav-link-icon"><i class="ti ti-refresh-dot"></i></span><span class="nav-link-title">官方数据同步</span></a></li>
+            <li class="nav-item" data-nav="support"><a class="nav-link" href="/support"><span class="nav-link-icon"><i class="ti ti-message-chatbot"></i></span><span class="nav-link-title">智能客服</span></a></li>
+            <li class="nav-section">系统</li>
+            <li class="nav-item" data-nav="connections"><a class="nav-link" href="/connections"><span class="nav-link-icon"><i class="ti ti-plug-connected"></i></span><span class="nav-link-title">平台连接</span></a></li>
+          </ul>
+          <div class="sidebar-status mt-auto">
+            <span class="status status-green"><span class="status-dot status-dot-animated"></span>服务运行中</span>
+            <small id="healthTime">正在检测服务</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="page-wrapper">
+      <header class="navbar navbar-expand-md d-print-none app-topbar">
+        <div class="container-xl">
+          <div class="page-pretitle">CommercePilot / <span id="breadcrumbLabel">总览</span></div>
+          <div class="ms-auto d-flex align-items-center gap-2">
+            <div class="input-icon api-key-wrap"><span class="input-icon-addon"><i class="ti ti-key"></i></span><input id="apiKey" class="form-control form-control-sm" type="password" placeholder="管理 API Key" aria-label="管理 API Key"></div>
+            <button id="refresh" class="btn btn-outline-secondary btn-sm"><i class="ti ti-refresh me-1"></i>刷新</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-header d-print-none app-page-header">
+        <div class="container-xl">
+          <div class="row g-2 align-items-center">
+            <div class="col"><h1 class="page-title" id="pageTitle">运营总览</h1><div class="text-secondary mt-1" id="pageDescription">查看关键指标、任务状态和平台接入情况。</div></div>
+            <div class="col-auto ms-auto d-print-none" id="pageActions"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-body">
+        <div class="container-xl">
+          <main>
+            <section class="app-page" data-page="overview">
+              <div class="row row-deck row-cards mb-4">
+                <div class="col-sm-6 col-xl"><article class="card metric-card"><div class="card-body"><div class="metric-icon bg-primary-lt"><i class="ti ti-package"></i></div><div class="subheader">商品样本</div><div class="h1 mb-1" id="statProducts">—</div><div class="text-secondary small" id="statMix">等待数据</div></div></article></div>
+                <div class="col-sm-6 col-xl"><article class="card metric-card"><div class="card-body"><div class="metric-icon bg-azure-lt"><i class="ti ti-shopping-cart"></i></div><div class="subheader">30 天订单</div><div class="h1 mb-1" id="statOrders">—</div><div class="text-secondary small">授权账号订单</div></div></article></div>
+                <div class="col-sm-6 col-xl"><article class="card metric-card"><div class="card-body"><div class="metric-icon bg-yellow-lt"><i class="ti ti-currency-dollar"></i></div><div class="subheader">30 天营收</div><div class="h2 mb-1 metric-revenue" id="statRevenue">—</div><div class="text-secondary small">按币种独立统计</div></div></article></div>
+                <div class="col-sm-6 col-xl"><article class="card metric-card"><div class="card-body"><div class="metric-icon bg-orange-lt"><i class="ti ti-progress-check"></i></div><div class="subheader">待处理任务</div><div class="h1 mb-1" id="statJobs">—</div><div class="text-secondary small">采集、同步与发布</div></div></article></div>
+                <div class="col-sm-6 col-xl"><article class="card metric-card"><div class="card-body"><div class="metric-icon bg-purple-lt"><i class="ti ti-headset"></i></div><div class="subheader">开放会话</div><div class="h1 mb-1" id="statSupport">—</div><div class="text-secondary small">含人工接管</div></div></article></div>
+              </div>
+
+              <div class="row row-cards">
+                <div class="col-lg-8">
+                  <article class="card h-100">
+                    <div class="card-header"><div><h3 class="card-title">最近商品动态</h3><div class="text-secondary small mt-1">自有商品与公开竞品的最近观测</div></div><div class="card-actions"><a href="/products" class="btn btn-sm btn-ghost-primary">查看全部<i class="ti ti-arrow-right ms-1"></i></a></div></div>
+                    <div class="table-responsive"><table class="table table-vcenter card-table"><thead><tr><th>商品</th><th>平台</th><th>类型</th><th>价格</th><th>观测时间</th></tr></thead><tbody id="overviewProductRows"><tr><td colspan="5" class="text-center text-secondary py-5">正在加载…</td></tr></tbody></table></div>
+                  </article>
+                </div>
+                <div class="col-lg-4">
+                  <article class="card h-100">
+                    <div class="card-header"><h3 class="card-title">运营状态</h3></div>
+                    <div class="list-group list-group-flush" id="overviewStatus">
+                      <div class="list-group-item text-secondary">正在加载状态…</div>
+                    </div>
+                  </article>
+                </div>
+                <div class="col-12">
+                  <div class="row row-cards quick-links">
+                    <div class="col-md-4"><a href="/automation" class="card card-link"><div class="card-body d-flex align-items-center"><span class="avatar bg-primary-lt me-3"><i class="ti ti-world-search"></i></span><div><strong>创建采集或发布任务</strong><div class="text-secondary small mt-1">采集公开商品页面，或安全发布内容</div></div><i class="ti ti-chevron-right ms-auto text-secondary"></i></div></a></div>
+                    <div class="col-md-4"><a href="/sync" class="card card-link"><div class="card-body d-flex align-items-center"><span class="avatar bg-azure-lt me-3"><i class="ti ti-cloud-download"></i></span><div><strong>同步官方账号数据</strong><div class="text-secondary small mt-1">商品、库存、订单、退货和内容</div></div><i class="ti ti-chevron-right ms-auto text-secondary"></i></div></a></div>
+                    <div class="col-md-4"><a href="/connections" class="card card-link"><div class="card-body d-flex align-items-center"><span class="avatar bg-purple-lt me-3"><i class="ti ti-plug-connected"></i></span><div><strong>管理平台连接</strong><div class="text-secondary small mt-1" id="statConnections">等待连接状态</div></div><i class="ti ti-chevron-right ms-auto text-secondary"></i></div></a></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="app-page" data-page="products" hidden>
+              <article class="card">
+                <div class="card-header"><div><h3 class="card-title">商品与竞品情报</h3><div class="text-secondary small mt-1">官方账号商品和合规公开竞品数据统一展示</div></div><div class="card-actions"><span class="badge bg-blue-lt">自有商品</span><span class="badge bg-orange-lt ms-1">竞品</span></div></div>
+                <div class="table-responsive"><table class="table table-vcenter table-hover card-table"><thead><tr><th>商品</th><th>平台</th><th>类型</th><th>价格</th><th>指标</th><th>最近观测</th></tr></thead><tbody id="productRows"><tr><td colspan="6" class="text-center text-secondary py-5">正在加载商品数据…</td></tr></tbody></table></div>
+              </article>
+            </section>
+
+            <section class="app-page" data-page="automation" hidden>
+              <div class="row row-cards">
+                <div class="col-xl-6">
+                  <article class="card h-100">
+                    <div class="card-header"><span class="avatar avatar-sm bg-primary-lt me-3"><i class="ti ti-world-search"></i></span><div><h3 class="card-title">公开页面采集</h3><div class="text-secondary small">采集合法公开的商品和竞品字段</div></div></div>
+                    <div class="card-body"><form id="collectForm" class="form-stack">
+                      <div><label class="form-label">商品链接</label><input name="url" class="form-control" type="url" placeholder="https://www.amazon.com/dp/..." required></div>
+                      <div class="row g-3"><div class="col-md-6"><label class="form-label">平台</label><select name="platform" id="collectPlatform" class="form-select"></select></div><div class="col-md-6"><label class="form-label">数据归属</label><select name="ownership" class="form-select"><option value="competitor">竞品</option><option value="own">自有商品</option></select></div></div>
+                      <div class="row g-3"><div class="col-md-6"><label class="form-label">重复周期（分钟）</label><input name="intervalMinutes" class="form-control" type="number" min="5" placeholder="留空为单次"></div><div class="col-md-6 d-flex align-items-end"><label class="form-check mb-2"><input name="runNow" class="form-check-input" type="checkbox" checked><span class="form-check-label">创建后立即执行</span></label></div></div>
+                      <button class="btn btn-primary" type="submit"><i class="ti ti-plus me-1"></i>创建采集任务</button>
+                    </form></div>
+                    <div class="card-footer"><div class="subheader mb-2">最近采集任务</div><div id="collectionJobs" class="task-list"></div></div>
+                  </article>
+                </div>
+                <div class="col-xl-6">
+                  <article class="card h-100">
+                    <div class="card-header"><span class="avatar avatar-sm bg-orange-lt me-3"><i class="ti ti-send"></i></span><div><h3 class="card-title">内容自动发布</h3><div class="text-secondary small">默认演练，通过 Postiz 或企业 Webhook 执行</div></div></div>
+                    <div class="card-body"><form id="publishForm" class="form-stack">
+                      <div><label class="form-label">发布内容</label><textarea name="content" class="form-control" rows="5" placeholder="输入要发布的商品或社媒内容…" required></textarea></div>
+                      <div class="row g-3"><div class="col-md-6"><label class="form-label">目标平台</label><select name="platform" id="publishPlatform" class="form-select"></select></div><div class="col-md-6"><label class="form-label">授权连接</label><select name="connectionId" id="connectionSelect" class="form-select"><option value="">未选择</option></select></div></div>
+                      <div class="row g-3"><div class="col-md-6"><label class="form-label">执行方式</label><select name="mode" class="form-select"><option value="now">立即发布</option><option value="schedule">定时发布</option><option value="draft">保存草稿</option></select></div><div class="col-md-6 d-flex align-items-end"><label class="form-check mb-2"><input name="dryRun" class="form-check-input" type="checkbox" checked><span class="form-check-label">演练模式（推荐）</span></label></div></div>
+                      <button class="btn btn-orange" type="submit"><i class="ti ti-send me-1"></i>创建发布任务</button>
+                    </form></div>
+                    <div class="card-footer"><div class="subheader mb-2">最近发布任务</div><div id="publishJobs" class="task-list"></div></div>
+                  </article>
+                </div>
+              </div>
+            </section>
+
+            <section class="app-page" data-page="sync" hidden>
+              <div class="row row-cards">
+                <div class="col-lg-4">
+                  <article class="card sticky-card">
+                    <div class="card-header"><h3 class="card-title">新建同步任务</h3></div>
+                    <div class="card-body"><form id="syncForm" class="form-stack">
+                      <div><label class="form-label">平台连接</label><select name="connectionId" id="syncConnection" class="form-select" required><option value="">请先创建已授权连接</option></select></div>
+                      <fieldset><legend class="form-label">同步资源</legend><div id="syncResources" class="resource-grid"></div></fieldset>
+                      <div><label class="form-label">重复周期（分钟）</label><input name="intervalMinutes" class="form-control" type="number" min="5" placeholder="留空为单次"></div>
+                      <label class="form-check"><input name="runNow" class="form-check-input" type="checkbox" checked><span class="form-check-label">立即执行并落库</span></label>
+                      <button class="btn btn-primary" type="submit"><i class="ti ti-refresh me-1"></i>创建同步任务</button>
+                    </form></div>
+                    <div class="card-footer"><div class="subheader mb-2">同步任务</div><div id="syncJobs" class="task-list"></div></div>
+                  </article>
+                </div>
+                <div class="col-lg-8">
+                  <article class="card">
+                    <div class="card-header"><div><h3 class="card-title">平台业务记录</h3><div class="text-secondary small mt-1">授权账号返回的标准化记录</div></div><div class="card-actions"><select id="recordResource" class="form-select form-select-sm"><option value="">全部资源</option><option value="orders">订单</option><option value="inventory">库存</option><option value="returns">退货</option><option value="content">内容</option><option value="analytics">分析</option><option value="products">商品</option></select></div></div>
+                    <div id="platformRecords" class="record-list"><div class="empty-state"><i class="ti ti-database-off"></i><p>暂无官方平台记录</p></div></div>
+                  </article>
+                </div>
+              </div>
+            </section>
+
+            <section class="app-page" data-page="support" hidden>
+              <div class="row row-cards">
+                <div class="col-lg-8">
+                  <article class="card chat-card">
+                    <div class="card-header"><span class="avatar avatar-sm bg-purple-lt me-3"><i class="ti ti-message-chatbot"></i></span><div><h3 class="card-title">客服回答测试</h3><div class="text-secondary small">回答只使用当前租户知识库，低置信度自动转人工</div></div></div>
+                    <div id="chatMessages" class="chat-messages"><div class="chat-bubble assistant"><span class="avatar avatar-xs bg-primary text-white">AI</span><div>你好，我会严格依据企业知识库回答。可以先问一个商品、物流或售后问题。</div></div></div>
+                    <form id="supportForm" class="card-footer chat-composer"><input name="question" class="form-control" placeholder="输入客户问题…" required><button class="btn btn-primary" type="submit"><i class="ti ti-send"></i><span class="d-none d-sm-inline ms-1">发送</span></button></form>
+                  </article>
+                </div>
+                <div class="col-lg-4">
+                  <article class="card">
+                    <div class="card-header"><h3 class="card-title">新增知识条目</h3></div>
+                    <div class="card-body"><form id="knowledgeForm" class="form-stack"><div><label class="form-label">标题</label><input name="title" class="form-control" placeholder="例如：物流时效" required></div><div><label class="form-label">内容</label><textarea name="content" class="form-control" rows="7" placeholder="确定、可对客户公开的规则或答案" required></textarea></div><div><label class="form-label">标签</label><input name="tags" class="form-control" placeholder="物流，售后"></div><button class="btn btn-primary" type="submit"><i class="ti ti-book-upload me-1"></i>写入知识库</button></form></div>
+                    <div class="card-footer"><div class="row text-center"><div class="col"><div class="h2 mb-0" id="knowledgeCount">—</div><div class="text-secondary small">知识条目</div></div><div class="col border-start"><div class="h2 mb-0" id="conversationCount">—</div><div class="text-secondary small">最近会话</div></div></div></div>
+                  </article>
+                </div>
+              </div>
+            </section>
+
+            <section class="app-page" data-page="connections" hidden>
+              <div class="row row-cards">
+                <div class="col-lg-5">
+                  <article class="card sticky-card">
+                    <div class="card-header"><h3 class="card-title">创建平台连接</h3></div>
+                    <div class="card-body"><form id="connectionForm" class="form-stack">
+                      <div class="row g-3"><div class="col-md-6"><label class="form-label">连接器</label><select name="adapter" id="connectionAdapter" class="form-select"></select></div><div class="col-md-6"><label class="form-label">平台</label><select name="platform" id="connectionPlatform" class="form-select"></select></div></div>
+                      <div><label class="form-label">显示名称</label><input name="displayName" class="form-control" placeholder="例如：美国 Shopify 主店" required></div>
+                      <div><label class="form-label">公开配置（JSON）</label><textarea name="config" class="form-control font-monospace" rows="4" placeholder='{"shop":"my-store.myshopify.com"}'>{}</textarea></div>
+                      <div><label class="form-label">凭据（JSON）</label><textarea name="secrets" class="form-control font-monospace" rows="4" placeholder='{"accessToken":"..."}'>{}</textarea><div class="form-hint">凭据仅发送到本机后端，并以 AES-256-GCM 加密保存。</div></div>
+                      <div id="connectorHint" class="alert alert-info py-2 mb-0 small"></div>
+                      <button class="btn btn-primary" type="submit"><i class="ti ti-device-floppy me-1"></i>保存连接</button>
+                    </form></div>
+                  </article>
+                </div>
+                <div class="col-lg-7">
+                  <article class="card mb-3"><div class="card-header"><div><h3 class="card-title">已配置连接</h3><div class="text-secondary small mt-1">明文凭据永不通过查询接口返回</div></div></div><div id="connectionList" class="list-group list-group-flush connection-list"></div></article>
+                  <article class="card"><div class="card-header"><h3 class="card-title">平台覆盖状态</h3></div><div class="card-body"><div id="platformGrid" class="platform-grid"></div></div></article>
+                </div>
+                <div class="col-12"><div class="alert alert-warning"><div class="d-flex"><i class="ti ti-shield-lock fs-2 me-3"></i><div><h4 class="alert-title">真实执行需要账号授权</h4><div class="text-secondary">订单、库存、私信和真实发布只能访问企业已授权账号；竞品隐藏成交量不会被绕过或伪装为官方数据。</div></div></div></div></div>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+      <footer class="footer footer-transparent d-print-none"><div class="container-xl"><div class="text-center text-secondary small">CommercePilot · 官方账号数据同步 · 公开数据合规采集 · 全链路审计</div></div></footer>
+    </div>
+  </div>
+  <div id="toast" class="app-toast" role="status"></div>
+  <script src="/vendor/tabler/js/tabler.min.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

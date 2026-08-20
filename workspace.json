@@ -1,0 +1,81 @@
+{
+  "name": "CommercePilot",
+  "version": "1.0.0",
+  "created_at": "2026-08-20T11:29:29.6195266+08:00",
+  "backend": {
+    "type": "sqlite",
+    "path": "data/workspace.db",
+    "framework": "fastapi",
+    "port": 8000,
+    "entry_point": "backend/server.py",
+    "_comment_authority": "backend.framework 和 backend.port 同时在 workspace.json 和 STATE.json.architecture.backend 中存在。STATE.json 为权威来源（Phase 0 初始化，Phase 6/8 可更新）——workspace.json 中的值用于 Phase 0 初始引导和外部脚本（如 check-cli.py）读取，不参与执行阶段决策。"
+  },
+  "skills": [
+    "product-intelligence",
+    "official-data-sync",
+    "content-publishing",
+    "support-assistant",
+    "task-scheduler"
+  ],
+  "browser_skills": [
+    "discovery-crawler",
+    "account-monitor"
+  ],
+  "_comment_browser_skills": "browser_skills 默认值同时存在于 workspace.json 和 backend/cli.py 的 _browser_skills 模块级变量。workspace.json 为可配置来源——修改此列表即可，backend/cli.py 在启动时从 workspace.json 读取。",
+  "callable_skills": [],
+  "ui": {
+    "form_factors": [
+      "admin",
+      "web"
+    ],
+    "design_style": null,
+    "_comment_design_style": "⚠️ DEPRECATED (v3.0+): design_style 为 v2.3 遗留字段，仅保留用于向后兼容旧项目。v3.1+ 样式由 STATE.json.architecture.ui.template_source 决定（唯一真理源），Phase 4 读取 template_source → template-profiles.json → cssVars。新项目不应设置此字段——保持 null。同时存在 template_source 和 design_style 时，以 template_source 为准。",
+    "template_source": "flowbite-admin",
+    "admin_template": "antd-pro",
+    "admin_style": "antd-compact",
+    "brand_palette": {
+      "primary": "#FF6A00",
+      "primary_hover": "#E85D00",
+      "soft": "#FFF3E8",
+      "accent": "#FFB020"
+    },
+    "custom_components": []
+  },
+  "cli": {
+    "available": [
+      "claude",
+      "codex"
+    ],
+    "default": "claude",
+    "detected_at": "2026-08-20T11:31:26.911260",
+    "healthy": true,
+    "claude": {
+      "name": "claude",
+      "path": "C:\\Users\\Admin\\.local\\bin\\claude.EXE",
+      "version": "Code)",
+      "available": true,
+      "healthy": true,
+      "health_msg": "OK"
+    },
+    "codex": {
+      "name": "codex",
+      "path": "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.803.5235.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.EXE",
+      "version": "unknown",
+      "available": true,
+      "healthy": false,
+      "health_msg": "[WinError 5] 拒绝访问。"
+    }
+  },
+  "meta": {
+    "project_manager_ai_version": "3.2.0",
+    "_comment_meta": "project_manager_ai_version 为历史兼容字段，v3.2.0+ 新增 ai_native_build_version 为主标识。",
+    "ai_native_build_version": "3.2.0",
+    "migration_mode": "existing_project",
+    "legacy_runtime": {
+      "framework": "fastify-typescript",
+      "entry_point": "src/server.ts",
+      "database": "data/commercepilot.db",
+      "frontend": "public/"
+    }
+  }
+}

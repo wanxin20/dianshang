@@ -1,0 +1,56 @@
+{
+  "version": "1.0.0",
+  "workspace": "CommercePilot",
+  "skills": [
+    {
+      "id": "product-intelligence",
+      "name": "商品情报",
+      "version": "3.0.0",
+      "path": "skills/product-intelligence/SKILL.md",
+      "tables": ["crawler_sources", "crawler_runs", "crawler_batches", "crawler_items", "intelligence_products", "intelligence_snapshots", "agent_analysis_reports", "agent_recommendations"],
+      "contract_path": "skills/product-intelligence/contract.json",
+      "status": "active",
+      "created_at": "2026-08-20T12:25:00+08:00"
+    },
+    {
+      "id": "official-data-sync",
+      "name": "官方数据同步",
+      "version": "1.0.0",
+      "path": "skills/official-data-sync/SKILL.md",
+      "tables": ["sync_jobs", "platform_records"],
+      "contract_path": "skills/official-data-sync/contract.json",
+      "status": "active",
+      "created_at": "2026-08-20T12:25:00+08:00"
+    },
+    {
+      "id": "content-publishing",
+      "name": "内容发布",
+      "version": "1.0.0",
+      "path": "skills/content-publishing/SKILL.md",
+      "tables": ["publish_jobs", "audit_logs"],
+      "contract_path": "skills/content-publishing/contract.json",
+      "status": "active",
+      "created_at": "2026-08-20T12:25:00+08:00"
+    },
+    {
+      "id": "support-assistant",
+      "name": "智能客服",
+      "version": "1.0.0",
+      "path": "skills/support-assistant/SKILL.md",
+      "tables": ["knowledge_documents", "conversations", "messages"],
+      "contract_path": "skills/support-assistant/contract.json",
+      "status": "active",
+      "created_at": "2026-08-20T12:25:00+08:00"
+    },
+    {
+      "id": "task-scheduler",
+      "name": "任务调度中心",
+      "version": "1.0.0",
+      "path": "skills/task-scheduler/SKILL.md",
+      "tables": [],
+      "contract_path": "skills/task-scheduler/contract.json",
+      "status": "active",
+      "created_at": "2026-08-20T13:45:00+08:00"
+    }
+  ]
+}

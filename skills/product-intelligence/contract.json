@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "skill_id": "product-intelligence",
+  "name": "商品情报",
+  "version": "3.0.0",
+  "description": "覆盖 Amazon、Facebook、eBay、Instagram、Walmart、TikTok、AliExpress、Google、Shopify 和 YouTube 的发现、批量采集、监控与商品情报分析。",
+  "execution_type": "standard",
+  "mode": "async",
+  "default_action": "analyze_product",
+  "timeout_seconds": 120,
+  "max_budget_usd": 3.0,
+  "callable_skills": [],
+  "tables": ["crawler_sources", "crawler_runs", "crawler_batches", "crawler_items", "intelligence_products", "intelligence_snapshots", "agent_analysis_reports", "agent_recommendations"],
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {"type": "boolean"},
+      "data": {"type": "object"},
+      "execution_id": {"type": "string"}
+    },
+    "required": ["success"]
+  },
+  "retry_policy": {"max_retries": 3, "backoff_multiplier": 2},
+  "performance": {
+    "baseline_duration_ms": {"native_dry_run": 1, "claude_cli_analyze_product": 53703},
+    "baseline_cost_usd": {"claude_cli_analyze_product": 0.316042}
+  },
+  "actions": [
+    {
+      "name": "import_snapshot",
+      "label": "导入商品快照",
+      "description": "把企业已取得的商品及官方指标导入现有业务服务。",
+      "mode": "realtime",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "platform": {"type": "string", "enum": ["amazon", "ebay", "walmart", "aliexpress", "shopify", "facebook", "instagram", "tiktok", "google", "youtube", "generic"]},
+          "url": {"type": "string", "minLength": 8},
+          "ownership": {"type": "string", "enum": ["own", "competitor"]},
+          "title": {"type": "string", "minLength": 1, "maxLength": 500},
+          "brand": {"type": "string"},
+          "currency": {"type": "string"},
+          "price": {"type": "number", "minimum": 0},
+          "metrics": {"type": "array", "items": {"type": "object"}, "maxItems": 100},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id", "platform", "url", "ownership", "title"]
+      },
+      "output_schema": {"type": "object", "properties": {"product": {"type": "object"}, "dry_run": {"type": "boolean"}}},
+      "timeout_seconds": 30,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "analyze_product",
+      "label": "分析商品变化",
+      "description": "结合商品快照和指标历史输出可解释的趋势、风险与建议。",
+      "mode": "realtime",
+      "execution_engine": "cli",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "product_id": {"type": "string", "minLength": 1},
+          "metric_window": {"type": "string", "enum": ["7d", "30d", "90d"]},
+          "question": {"type": "string", "maxLength": 1000}
+        },
+        "required": ["tenant_id", "product_id", "metric_window"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "summary": {"type": "string"},
+          "evidence": {"type": "array", "items": {"type": "object"}},
+          "recommendations": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["summary", "evidence"]
+      },
+      "timeout_seconds": 120,
+      "max_budget_usd": 3.0
+    },
+    {
+      "name": "collect_product",
+      "label": "立即采集商品",
+      "description": "创建并立即运行受安全策略保护的公开商品采集任务。",
+      "mode": "async",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "platform": {"type": "string", "enum": ["amazon", "ebay", "walmart", "aliexpress", "shopify", "generic"]},
+          "url": {"type": "string", "minLength": 8},
+          "ownership": {"type": "string", "enum": ["own", "competitor"]},
+          "source_id": {"type": "string"},
+          "marketplace": {"type": "string", "minLength": 1},
+          "source_name": {"type": "string"},
+          "rate_limit_per_minute": {"type": "integer", "minimum": 1, "maximum": 30},
+          "max_attempts": {"type": "integer", "minimum": 1, "maximum": 10},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id", "url", "ownership"]
+      },
+      "output_schema": {"type": "object", "properties": {"run": {"type": "object"}, "product": {"type": "object"}, "snapshot": {"type": "object"}, "dry_run": {"type": "boolean"}}},
+      "timeout_seconds": 90,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "schedule_collection",
+      "label": "周期采集商品",
+      "description": "创建不立即执行的周期公开采集任务。",
+      "mode": "scheduled",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "platform": {"type": "string", "enum": ["amazon", "ebay", "walmart", "aliexpress", "shopify", "generic"]},
+          "url": {"type": "string", "minLength": 8},
+          "ownership": {"type": "string", "enum": ["own", "competitor"]},
+          "source_id": {"type": "string"},
+          "marketplace": {"type": "string", "minLength": 1},
+          "source_name": {"type": "string"},
+          "rate_limit_per_minute": {"type": "integer", "minimum": 1, "maximum": 30},
+          "interval_minutes": {"type": "integer", "minimum": 5, "maximum": 525600},
+          "max_attempts": {"type": "integer", "minimum": 1, "maximum": 10},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id", "url", "ownership", "interval_minutes"]
+      },
+      "output_schema": {"type": "object", "properties": {"task_id": {"type": "integer"}, "scheduled_at": {"type": "string"}, "dry_run": {"type": "boolean"}}},
+      "timeout_seconds": 90,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "list_channels",
+      "label": "查看十渠道目录",
+      "description": "返回十个采集渠道、实体类型和运行能力。",
+      "mode": "realtime",
+      "execution_engine": "native",
+      "input_schema": {"type": "object", "properties": {"tenant_id": {"type": "string"}}},
+      "output_schema": {"type": "object", "properties": {"data": {"type": "array"}, "total": {"type": "integer"}}},
+      "timeout_seconds": 10,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "discover_channel",
+      "label": "发现渠道条目",
+      "description": "从品牌主页、类目页、店铺页或搜索入口发现商品、帖子、视频和主页链接。",
+      "mode": "async",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "channel": {"type": "string", "enum": ["amazon", "facebook", "ebay", "instagram", "walmart", "tiktok", "aliexpress", "google", "shopify", "youtube"]},
+          "entry_url": {"type": "string", "minLength": 8},
+          "brand": {"type": "string"},
+          "ownership": {"type": "string", "enum": ["owned", "competitor", "own"]},
+          "marketplace": {"type": "string"},
+          "access_mode": {"type": "string", "enum": ["operator_controlled", "owned_site", "data_provider"]},
+          "collector_engine": {"type": "string", "enum": ["crawlee-playwright", "crawlee-cheerio"]},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id", "channel", "entry_url"]
+      },
+      "output_schema": {"type": "object", "properties": {"batch": {"type": "object"}, "items": {"type": "array"}}},
+      "timeout_seconds": 240,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "collect_channel_batch",
+      "label": "批量采集渠道",
+      "description": "执行发现与逐条采集，隔离单条失败并保存批次和条目审计。",
+      "mode": "async",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "batch_id": {"type": "string"},
+          "channel": {"type": "string", "enum": ["amazon", "facebook", "ebay", "instagram", "walmart", "tiktok", "aliexpress", "google", "shopify", "youtube"]},
+          "entry_url": {"type": "string"},
+          "brand": {"type": "string"},
+          "ownership": {"type": "string", "enum": ["owned", "competitor", "own"]},
+          "marketplace": {"type": "string"},
+          "access_mode": {"type": "string", "enum": ["operator_controlled", "owned_site", "data_provider"]},
+          "collector_engine": {"type": "string", "enum": ["crawlee-playwright", "crawlee-cheerio"]},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id"]
+      },
+      "output_schema": {"type": "object", "properties": {"batch": {"type": "object"}, "items": {"type": "array"}}},
+      "timeout_seconds": 900,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "schedule_channel_collection",
+      "label": "周期监控渠道",
+      "description": "按周期重新发现并批量采集指定品牌渠道。",
+      "mode": "scheduled",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "channel": {"type": "string", "enum": ["amazon", "facebook", "ebay", "instagram", "walmart", "tiktok", "aliexpress", "google", "shopify", "youtube"]},
+          "entry_url": {"type": "string", "minLength": 8},
+          "brand": {"type": "string"},
+          "ownership": {"type": "string", "enum": ["owned", "competitor", "own"]},
+          "marketplace": {"type": "string"},
+          "access_mode": {"type": "string", "enum": ["operator_controlled", "owned_site", "data_provider"]},
+          "collector_engine": {"type": "string", "enum": ["crawlee-playwright", "crawlee-cheerio"]},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+          "interval_minutes": {"type": "integer", "minimum": 5, "maximum": 525600},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id", "channel", "entry_url", "interval_minutes"]
+      },
+      "output_schema": {"type": "object", "properties": {"task_id": {"type": "integer"}, "scheduled_at": {"type": "string"}}},
+      "timeout_seconds": 30,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "ingest_contract_product",
+      "label": "导入数据合同商品",
+      "description": "按 ecommerce_intelligence.v1.0 导入自营或竞品商品主数据。",
+      "mode": "realtime",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "product": {"type": "object"},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id", "product"]
+      },
+      "output_schema": {"type": "object", "properties": {"product": {"type": "object"}, "dry_run": {"type": "boolean"}}},
+      "timeout_seconds": 30,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "ingest_contract_snapshot",
+      "label": "导入类型化快照",
+      "description": "导入 Listing、价格、视觉、漏斗、营销、利润、库存、内容或平台扩展快照。",
+      "mode": "realtime",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "snapshot": {"type": "object"},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id", "snapshot"]
+      },
+      "output_schema": {"type": "object", "properties": {"snapshot": {"type": "object"}, "dry_run": {"type": "boolean"}}},
+      "timeout_seconds": 30,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "analyze_portfolio",
+      "label": "生成组合情报报告",
+      "description": "查询 v1.0 自营和竞品数据，输出严格符合 Agent分析输出Schema.json 的证据化报告。",
+      "mode": "realtime",
+      "execution_engine": "cli",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "analysis_type": {"type": "string", "enum": ["competitor", "owned", "gap_analysis", "market_scan"]},
+          "platforms": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "entity_ids": {"type": "array", "items": {"type": "string"}},
+          "competitor_ids": {"type": "array", "items": {"type": "string"}},
+          "category": {"type": "string"},
+          "period_start": {"type": "string"},
+          "period_end": {"type": "string"},
+          "question": {"type": "string", "maxLength": 2000}
+        },
+        "required": ["tenant_id", "analysis_type", "platforms"]
+      },
+      "output_schema_file": "资料/Agent分析输出Schema.json",
+      "output_schema_root_fields": ["schema_version", "report_id", "generated_at", "scope", "executive_summary", "overall_confidence", "data_quality_summary", "evidence", "analyses", "risks", "recommendations", "next_data_to_collect"],
+      "output_schema_required_extensions": ["evidence"],
+      "output_schema_array_limits": {"evidence": 8, "analyses": 5, "risks": 3, "recommendations": 5, "next_data_to_collect": 5},
+      "output_schema_inline_refs": true,
+      "disable_tools": true,
+      "output_schema_item_optional_fields": {
+        "scope": ["marketplaces", "category", "entity_ids", "competitor_ids", "period_start", "period_end"],
+        "data_quality_summary": ["records_used", "observed_ratio", "estimated_ratio", "missing_critical_fields", "conflicts"],
+        "evidence": ["entity_id", "value", "unit", "source_system", "source_ref", "collected_at", "is_estimated", "data_quality_status"],
+        "analyses": ["rationale", "impact", "unknowns", "counter_evidence"],
+        "risks": ["description", "evidence_ids", "mitigation"],
+        "recommendations": ["owner_role", "dependencies"]
+      },
+      "output_schema": {"type": "object"},
+      "timeout_seconds": 240,
+      "max_budget_usd": 4.0
+    },
+    {
+      "name": "save_analysis_report",
+      "label": "保存 Agent 分析报告",
+      "description": "执行完整 JSON Schema 和证据引用校验后保存报告及结构化建议。",
+      "mode": "realtime",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "report": {"type": "object"},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id", "report"]
+      },
+      "output_schema": {"type": "object", "properties": {"report": {"type": "object"}, "dry_run": {"type": "boolean"}}},
+      "timeout_seconds": 30,
+      "max_budget_usd": 0
+    }
+  ]
+}

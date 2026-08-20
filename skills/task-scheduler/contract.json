@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "skill_id": "task-scheduler",
+  "name": "任务调度中心",
+  "description": "统一拾取、执行、超时处理和重试异步/定时任务。",
+  "version": "1.0.0",
+  "tables": [],
+  "default_action": "run_once",
+  "retry_policy": {"max_retries": 3, "backoff_multiplier": 2},
+  "actions": [
+    {
+      "name": "run_once",
+      "label": "执行待处理任务",
+      "description": "拾取一个批次的到期任务并执行。",
+      "mode": "async",
+      "execution_engine": "native",
+      "input_schema": {"type": "object", "properties": {"max_tasks": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10}}, "additionalProperties": false},
+      "output_schema": {"type": "object", "properties": {"processed": {"type": "integer"}, "completed": {"type": "integer"}, "failed": {"type": "integer"}, "retried": {"type": "integer"}, "details": {"type": "array"}}},
+      "timeout_seconds": 600,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "stats",
+      "label": "查看队列统计",
+      "description": "按状态统计任务数量。",
+      "mode": "realtime",
+      "execution_engine": "native",
+      "input_schema": {"type": "object", "properties": {}, "additionalProperties": false},
+      "output_schema": {"type": "object", "additionalProperties": {"type": "integer"}},
+      "timeout_seconds": 30,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "retry_failed",
+      "label": "重试失败任务",
+      "description": "把尚未超过最大重试次数的失败任务重置为 pending。",
+      "mode": "async",
+      "execution_engine": "native",
+      "input_schema": {"type": "object", "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 500, "default": 100}}, "additionalProperties": false},
+      "output_schema": {"type": "object", "properties": {"retried": {"type": "integer"}}},
+      "timeout_seconds": 30,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "run_loop",
+      "label": "持续运行调度器",
+      "description": "在独立进程中持续轮询任务。",
+      "mode": "scheduled",
+      "execution_engine": "native",
+      "input_schema": {"type": "object", "properties": {"interval_seconds": {"type": "integer", "minimum": 1, "maximum": 3600, "default": 10}, "max_tasks": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10}}, "additionalProperties": false},
+      "output_schema": {"type": "object"},
+      "timeout_seconds": 86400,
+      "max_budget_usd": 0
+    }
+  ],
+  "performance": {"baseline_duration_ms": {"empty_run_once": 1, "one_native_task": 5}}
+}

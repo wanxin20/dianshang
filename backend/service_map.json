@@ -1,0 +1,23 @@
+{
+  "tenants": "core-api",
+  "connections": "official-data-sync",
+  "oauth_states": "core-api",
+  "products": "product-intelligence",
+  "metric_observations": "product-intelligence",
+  "collection_jobs": "product-intelligence",
+  "intelligence_products": "product-intelligence",
+  "intelligence_snapshots": "product-intelligence",
+  "agent_analysis_reports": "product-intelligence",
+  "agent_recommendations": "product-intelligence",
+  "crawler_sources": "product-intelligence",
+  "crawler_runs": "product-intelligence",
+  "crawler_batches": "product-intelligence",
+  "crawler_items": "product-intelligence",
+  "sync_jobs": "official-data-sync",
+  "platform_records": "official-data-sync",
+  "publish_jobs": "content-publishing",
+  "audit_logs": "content-publishing",
+  "knowledge_documents": "support-assistant",
+  "conversations": "support-assistant",
+  "messages": "support-assistant"
+}

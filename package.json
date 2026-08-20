@@ -1,0 +1,36 @@
+{
+  "name": "commercepilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Multi-tenant overseas commerce data collection, publishing and AI customer support platform",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/src/server.js",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test tests/**/*.test.ts",
+    "check": "pnpm run typecheck && pnpm run test && pnpm run build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@fastify/static": "^8.3.0",
+    "@tabler/core": "1.4.0",
+    "@tabler/icons-webfont": "3.36.0",
+    "cheerio": "^1.1.2",
+    "crawlee": "^3.16.0",
+    "dotenv": "^17.2.3",
+    "fastify": "^5.6.2",
+    "openai": "^6.15.0",
+    "playwright": "^1.62.1",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "pnpm@11.22.0"
+}

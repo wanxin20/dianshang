@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "skill_id": "support-assistant",
+  "name": "智能客服",
+  "version": "1.0.0",
+  "description": "基于租户知识库回答问题、输出证据和置信度，并对风险场景转人工。",
+  "execution_type": "standard",
+  "mode": "realtime",
+  "default_action": "answer",
+  "timeout_seconds": 120,
+  "max_budget_usd": 3.0,
+  "callable_skills": [],
+  "tables": ["knowledge_documents", "conversations", "messages"],
+  "output_schema": {"type": "object", "properties": {"success": {"type": "boolean"}, "data": {"type": "object"}}, "required": ["success"]},
+  "retry_policy": {"max_retries": 2, "backoff_multiplier": 2},
+  "performance": {"baseline_duration_ms": {"native_dry_run": 1}},
+  "actions": [
+    {
+      "name": "answer",
+      "label": "回答客户问题",
+      "description": "调用现有 FAQ/OpenAI 提供方并记录会话，返回证据、置信度和接管状态。",
+      "mode": "realtime",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "question": {"type": "string", "minLength": 1, "maxLength": 10000},
+          "channel": {"type": "string", "maxLength": 50},
+          "external_conversation_id": {"type": "string", "maxLength": 300},
+          "contact_name": {"type": "string", "maxLength": 200},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id", "question"]
+      },
+      "output_schema": {"type": "object", "properties": {"answer": {"type": "object"}, "conversationId": {"type": "string"}}},
+      "timeout_seconds": 90,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "summarize_conversation",
+      "label": "总结客服会话",
+      "description": "总结会话、提取客户意图与未解决问题并判断是否转人工。",
+      "mode": "realtime",
+      "execution_engine": "cli",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "conversation_id": {"type": "string", "minLength": 1}
+        },
+        "required": ["tenant_id", "conversation_id"]
+      },
+      "output_schema": {"type": "object", "properties": {"summary": {"type": "string"}, "intent": {"type": "string"}, "handoff": {"type": "boolean"}}, "required": ["summary", "handoff"]},
+      "timeout_seconds": 120,
+      "max_budget_usd": 3.0
+    },
+    {
+      "name": "ingest_channel_message",
+      "label": "处理渠道消息",
+      "description": "验证并异步处理 Chatwoot 入站事件。",
+      "mode": "async",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "channel": {"type": "string", "enum": ["chatwoot"]},
+          "external_event_id": {"type": "string", "minLength": 1},
+          "event": {"type": "object"},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id", "channel", "external_event_id", "event"]
+      },
+      "output_schema": {"type": "object", "properties": {"accepted": {"type": "boolean"}, "dry_run": {"type": "boolean"}}},
+      "timeout_seconds": 90,
+      "max_budget_usd": 0
+    }
+  ]
+}

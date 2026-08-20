@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "skill_id": "content-publishing",
+  "name": "内容发布",
+  "version": "1.0.0",
+  "description": "审核渠道内容并以演练优先的方式执行立即或定时发布。",
+  "execution_type": "standard",
+  "mode": "async",
+  "default_action": "review_content",
+  "timeout_seconds": 120,
+  "max_budget_usd": 3.0,
+  "callable_skills": [],
+  "tables": ["publish_jobs", "audit_logs"],
+  "output_schema": {"type": "object", "properties": {"success": {"type": "boolean"}, "data": {"type": "object"}}, "required": ["success"]},
+  "retry_policy": {"max_retries": 3, "backoff_multiplier": 2},
+  "performance": {"baseline_duration_ms": {"native_dry_run": 1}},
+  "actions": [
+    {
+      "name": "review_content",
+      "label": "AI 审核内容",
+      "description": "检查渠道适配、风险表述、敏感内容和缺失信息，输出可解释建议。",
+      "mode": "realtime",
+      "execution_engine": "cli",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "platform": {"type": "string", "enum": ["facebook", "instagram", "tiktok", "youtube", "amazon", "shopify", "generic"]},
+          "content": {"type": "string", "minLength": 1, "maxLength": 50000},
+          "media_urls": {"type": "array", "items": {"type": "string"}, "maxItems": 20},
+          "locale": {"type": "string"}
+        },
+        "required": ["tenant_id", "platform", "content"]
+      },
+      "output_schema": {"type": "object", "properties": {"approved": {"type": "boolean"}, "risks": {"type": "array"}, "suggestions": {"type": "array"}}, "required": ["approved", "risks"]},
+      "timeout_seconds": 120,
+      "max_budget_usd": 3.0
+    },
+    {
+      "name": "publish_content",
+      "label": "立即发布内容",
+      "description": "创建立即发布任务；dry_run 默认 true。",
+      "mode": "async",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "platform": {"type": "string", "enum": ["facebook", "instagram", "tiktok", "youtube", "amazon", "shopify", "generic"]},
+          "connection_id": {"type": "string"},
+          "content": {"type": "string", "minLength": 1, "maxLength": 50000},
+          "media_urls": {"type": "array", "items": {"type": "string"}, "maxItems": 20},
+          "dry_run": {"type": "boolean"},
+          "preview_request": {"type": "boolean"},
+          "max_attempts": {"type": "integer", "minimum": 1, "maximum": 10}
+        },
+        "required": ["tenant_id", "platform", "content"]
+      },
+      "output_schema": {"type": "object", "properties": {"job": {"type": "object"}, "dry_run": {"type": "boolean"}}},
+      "timeout_seconds": 60,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "schedule_publish",
+      "label": "定时发布内容",
+      "description": "创建未来执行的发布任务；dry_run 默认 true。",
+      "mode": "scheduled",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "platform": {"type": "string", "enum": ["facebook", "instagram", "tiktok", "youtube", "amazon", "shopify", "generic"]},
+          "connection_id": {"type": "string"},
+          "content": {"type": "string", "minLength": 1, "maxLength": 50000},
+          "media_urls": {"type": "array", "items": {"type": "string"}, "maxItems": 20},
+          "scheduled_at": {"type": "string", "minLength": 10},
+          "dry_run": {"type": "boolean"},
+          "preview_request": {"type": "boolean"},
+          "max_attempts": {"type": "integer", "minimum": 1, "maximum": 10}
+        },
+        "required": ["tenant_id", "platform", "content", "scheduled_at"]
+      },
+      "output_schema": {"type": "object", "properties": {"job": {"type": "object"}, "dry_run": {"type": "boolean"}}},
+      "timeout_seconds": 60,
+      "max_budget_usd": 0
+    }
+  ]
+}

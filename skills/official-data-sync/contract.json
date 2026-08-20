@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "skill_id": "official-data-sync",
+  "name": "官方数据同步",
+  "version": "1.0.0",
+  "description": "校验授权连接并编排商品、库存、订单、退货、内容和分析数据同步。",
+  "execution_type": "standard",
+  "mode": "async",
+  "default_action": "validate_connection",
+  "timeout_seconds": 180,
+  "max_budget_usd": 0,
+  "callable_skills": [],
+  "tables": ["sync_jobs", "platform_records"],
+  "output_schema": {"type": "object", "properties": {"success": {"type": "boolean"}, "data": {"type": "object"}}, "required": ["success"]},
+  "retry_policy": {"max_retries": 3, "backoff_multiplier": 2},
+  "performance": {"baseline_duration_ms": {"native_dry_run": 1}},
+  "actions": [
+    {
+      "name": "validate_connection",
+      "label": "校验同步连接",
+      "description": "检查租户、连接状态、资源能力与凭据是否满足同步前置条件。",
+      "mode": "realtime",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "connection_id": {"type": "string", "minLength": 1},
+          "resources": {"type": "array", "items": {"type": "string", "enum": ["products", "orders", "inventory", "returns", "content", "analytics"]}, "minItems": 1, "maxItems": 6},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id", "connection_id", "resources"]
+      },
+      "output_schema": {"type": "object", "properties": {"valid": {"type": "boolean"}, "checks": {"type": "array"}}},
+      "timeout_seconds": 20,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "run_sync",
+      "label": "立即同步官方数据",
+      "description": "创建并执行一次官方连接资源同步。",
+      "mode": "async",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "connection_id": {"type": "string", "minLength": 1},
+          "resources": {"type": "array", "items": {"type": "string", "enum": ["products", "orders", "inventory", "returns", "content", "analytics"]}, "minItems": 1, "maxItems": 6},
+          "max_attempts": {"type": "integer", "minimum": 1, "maximum": 10},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id", "connection_id", "resources"]
+      },
+      "output_schema": {"type": "object", "properties": {"job": {"type": "object"}, "dry_run": {"type": "boolean"}}},
+      "timeout_seconds": 180,
+      "max_budget_usd": 0
+    },
+    {
+      "name": "schedule_sync",
+      "label": "周期同步官方数据",
+      "description": "创建周期官方数据同步任务。",
+      "mode": "scheduled",
+      "execution_engine": "native",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {"type": "string", "minLength": 1},
+          "connection_id": {"type": "string", "minLength": 1},
+          "resources": {"type": "array", "items": {"type": "string", "enum": ["products", "orders", "inventory", "returns", "content", "analytics"]}, "minItems": 1, "maxItems": 6},
+          "interval_minutes": {"type": "integer", "minimum": 5, "maximum": 525600},
+          "max_attempts": {"type": "integer", "minimum": 1, "maximum": 10},
+          "dry_run": {"type": "boolean"}
+        },
+        "required": ["tenant_id", "connection_id", "resources", "interval_minutes"]
+      },
+      "output_schema": {"type": "object", "properties": {"job": {"type": "object"}, "dry_run": {"type": "boolean"}}},
+      "timeout_seconds": 60,
+      "max_budget_usd": 0
+    }
+  ]
+}
